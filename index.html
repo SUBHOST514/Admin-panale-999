@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BD.HOST - অ্যাডমিন ড্যাশবোর্ড</title>
+    <link rel="icon" href="https://i.postimg.cc/PqDLbgHt/android-chrome-192x192.png" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700&display=swap');
+        :root{--primary-color:#4e73df;--secondary-color:#858796;--success-color:#1cc88a;--info-color:#36b9cc;--warning-color:#f6c23e;--danger-color:#e74a3b;--light-color:#f8f9fc;--dark-color:#5a5c69;--admin-sidebar:#224abe;--admin-header:#ffffff;}
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Noto Sans Bengali',sans-serif}
+        body{background-color:var(--light-color)}
+        #wrapper{display:flex;min-height:100vh}
+        #sidebar{width:250px;background:var(--admin-sidebar);color:white;transition:all .3s}
+        .sidebar-brand{height:70px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800}
+        .sidebar-brand i{margin-right:10px}
+        .sidebar-divider{border-top:1px solid rgba(255,255,255,0.15);margin:1rem}
+        .nav-item{position:relative}
+        .nav-link{display:flex;align-items:center;padding:1rem;color:rgba(255,255,255,0.8);text-decoration:none}
+        .nav-link i{margin-right:10px}
+        .nav-link:hover,.nav-link.active{color:white;background:rgba(255,255,255,0.1)}
+        #content-wrapper{flex:1;display:flex;flex-direction:column}
+        #content{flex:1;overflow-x:hidden}
+        .topbar{height:70px;background:var(--admin-header);box-shadow:0 .15rem 1.75rem 0 rgba(58,59,69,0.15);display:flex;justify-content:flex-end;align-items:center;padding:0 20px}
+        .nav-item.dropdown{position:relative}
+        .dropdown-toggle{cursor:pointer;display:flex;align-items:center;color:var(--secondary-color);text-decoration:none}
+        .dropdown-menu{position:absolute;right:0;top:120%;background:white;box-shadow:0 .15rem 1.75rem 0 rgba(58,59,69,0.15);border-radius:.35rem;min-width:170px;display:none;z-index:1000}
+        .dropdown-menu.show{display:block}
+        .dropdown-item{padding:.5rem 1rem;color:#3a3b45;text-decoration:none;display:block}
+        .dropdown-item:hover{background:#f8f9fc}
+        .container-fluid{padding:20px}
+        .card{border:none;border-radius:.35rem;box-shadow:0 .15rem 1.75rem 0 rgba(58,59,69,0.1);margin-bottom:20px}
+        .card-header{background:#f8f9fc;border-bottom:1px solid #e3e6f0;padding:1rem 1.35rem;font-weight:700;color:var(--primary-color)}
+        .card-body{padding:1.35rem}
+        .stat-card{border-left:.25rem solid}
+        .stat-card.primary{border-left-color:var(--primary-color)}
+        .stat-card.success{border-left-color:var(--success-color)}
+        .stat-card.info{border-left-color:var(--info-color)}
+        .stat-card.warning{border-left-color:var(--warning-color)}
+        .stat-card .text-xs{font-size:.8rem;text-transform:uppercase;font-weight:700}
+        .stat-card .h5{font-size:1.5rem;font-weight:700}
+        .table-responsive{overflow-x:auto}
+        .table{width:100%;color:#858796;border-collapse:collapse}
+        .table th,.table td{padding:.75rem;vertical-align:middle;border-top:1px solid #e3e6f0;text-align:left;white-space:nowrap}
+        .table th{font-weight:700;border-bottom:2px solid #e3e6f0}
+        .table-warning>td{background-color:#fff3cd!important}
+        .badge{display:inline-block;padding:.35em .65em;font-size:75%;font-weight:700;line-height:1;text-align:center;border-radius:.25rem;color:white}
+        .badge-success{background:var(--success-color)}
+        .badge-warning{background:var(--warning-color)}
+        .btn{padding:.375rem .75rem;font-size:.875rem;border-radius:.35rem;cursor:pointer;border:none}
+        .btn-success{background:var(--success-color);color:white}
+        .btn-secondary{background:var(--secondary-color);color:white}
+        #login-page{width:100%;height:100vh;display:flex;align-items:center;justify-content:center;background:var(--admin-sidebar)}
+        .login-box{background:white;padding:40px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.2);width:100%;max-width:400px;text-align:center}
+        .login-box h2{margin-bottom:20px;color:var(--dark-color)}
+        .form-group{margin-bottom:20px;text-align:left}
+        .form-group label{display:block;margin-bottom:5px;font-weight:600}
+        .form-group input{width:100%;padding:10px;border:1px solid #ddd;border-radius:4px}
+        .btn-primary{background:var(--primary-color);color:white;width:100%;padding:12px;font-size:1rem}
+        .search-container{margin-bottom:1rem}
+        .search-container input{width:100%;padding:10px 15px;border:1px solid #ccc;border-radius:4px;font-size:1rem}
+        footer{padding:2rem 0;text-align:center;color:var(--secondary-color);font-size:.9rem}
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div id="login-page">
+            <div class="login-box">
+                <h2>অ্যাডমিন লগইন</h2>
+                <form id="adminLoginForm">
+                    <div class="form-group"><label for="adminEmail">ইমেইল</label><input type="email" id="adminEmail" required value="infogeollc@gmail.com"></div>
+                    <div class="form-group"><label for="adminPassword">পাসওয়ার্ড</label><input type="password" id="adminPassword" required value="456586"></div>
+                    <button type="submit" class="btn btn-primary">লগইন</button>
+                </form>
+            </div>
+        </div>
+        <div id="wrapper" style="display:none">
+            <div id="sidebar">
+                <div class="sidebar-brand"><i class="fas fa-server"></i><span>BD.HOST অ্যাডমিন</span></div>
+                <div class="sidebar-divider"></div>
+                <div class="nav-item"><a class="nav-link active" href="#"><i class="fas fa-fw fa-tachometer-alt"></i><span>ড্যাশবোর্ড</span></a></div>
+            </div>
+            <div id="content-wrapper">
+                <nav class="topbar">
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown">
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">Ahanaf Ahmad</span>
+                                <img class="img-profile rounded-circle" src="https://source.unsplash.com/QAB-WJcbgJk/60x60" width="40">
+                            </a>
+                            <div class="dropdown-menu" id="userDropdownMenu"><a class="dropdown-item" href="#" id="logoutBtn"><i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>লগ আউট</a></div>
+                        </li>
+                    </ul>
+                </nav>
+                <div id="content">
+                    <div class="container-fluid">
+                        <h1 class="h3 mb-4 text-gray-800">ড্যাশবোর্ড</h1>
+                        <div class="row">
+                            <div class="col-xl-3 col-md-6 mb-4"><div class="card stat-card success shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-success text-uppercase mb-1">মোট আয়</div><div class="h5 mb-0 font-weight-bold text-gray-800" id="totalRevenue">৳ 0</div></div></div></div>
+                            <div class="col-xl-3 col-md-6 mb-4"><div class="card stat-card primary shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-primary text-uppercase mb-1">মোট কাস্টমার</div><div class="h5 mb-0 font-weight-bold text-gray-800" id="totalCustomers">0</div></div></div></div>
+                            <div class="col-xl-3 col-md-6 mb-4"><div class="card stat-card warning shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-warning text-uppercase mb-1">পেন্ডিং পেমেন্ট</div><div class="h5 mb-0 font-weight-bold text-gray-800" id="pendingPayments">0</div></div></div></div>
+                            <div class="col-xl-3 col-md-6 mb-4"><div class="card stat-card info shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-info text-uppercase mb-1">সার্ভার লোড</div><div class="h5 mb-0 font-weight-bold text-gray-800">৪২%</div></div></div></div>
+                        </div>
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">গ্রাহক ব্যবস্থাপনা</h6></div>
+                            <div class="card-body">
+                                <div class="search-container"><input type="text" id="customerSearch" placeholder="গ্রাহকের নাম বা ইমেইল দিয়ে খুঁজুন..."></div>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered" id="customersTable" width="100%" cellspacing="0">
+                                        <thead><tr><th>ID</th><th>নাম</th><th>ইমেইল</th><th>প্ল্যান</th><th>মূল্য</th><th>পেমেন্ট নম্বর</th><th>ক্রয়ের তারিখ</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead>
+                                        <tbody id="customersList"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <footer>&copy; 2025 BD.HOST Admin | Contact: infogeollc@gmail.com</footer>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_EMAIL = "infogeollc@gmail.com", ADMIN_PASSWORD = "456586", DB_KEY = 'bdhost_customers_db';
+
+        function getCustomers() { return JSON.parse(localStorage.getItem(DB_KEY)) || []; }
+        function saveCustomers(customers) { localStorage.setItem(DB_KEY, JSON.stringify(customers)); }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginPage = document.getElementById('login-page'), dashboardWrapper = document.getElementById('wrapper');
+            const loginForm = document.getElementById('adminLoginForm'), userDropdown = document.getElementById('userDropdown');
+            const userDropdownMenu = document.getElementById('userDropdownMenu'), logoutBtn = document.getElementById('logoutBtn');
+            const searchInput = document.getElementById('customerSearch');
+
+            if (sessionStorage.getItem('bdhost_admin_logged_in') === 'true') {
+                showDashboard();
+            } else {
+                loginPage.style.display = 'flex';
+                dashboardWrapper.style.display = 'none';
+            }
+
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                if (document.getElementById('adminEmail').value.trim() === ADMIN_EMAIL && document.getElementById('adminPassword').value === ADMIN_PASSWORD) {
+                    sessionStorage.setItem('bdhost_admin_logged_in', 'true');
+                    showDashboard();
+                } else { alert('ভুল ইমেইল অথবা পাসওয়ার্ড।'); }
+            });
+
+            userDropdown.addEventListener('click', (e) => { e.stopPropagation(); userDropdownMenu.classList.toggle('show'); });
+            logoutBtn.addEventListener('click', (e) => { e.preventDefault(); sessionStorage.removeItem('bdhost_admin_logged_in'); location.reload(); });
+            window.addEventListener('click', () => userDropdownMenu.classList.contains('show') && userDropdownMenu.classList.remove('show'));
+            searchInput.addEventListener('keyup', loadDashboardData);
+
+            function showDashboard() {
+                loginPage.style.display = 'none';
+                dashboardWrapper.style.display = 'flex';
+                loadDashboardData();
+            }
+
+            function loadDashboardData() {
+                const customers = getCustomers();
+                
+                document.getElementById('totalRevenue').textContent = `৳ ${customers.filter(c=>c.plan&&c.plan.status==='Paid').reduce((s,c)=>s+parseFloat(c.plan.price),0).toLocaleString('bn-BD')}`;
+                document.getElementById('totalCustomers').textContent = customers.length;
+                document.getElementById('pendingPayments').textContent = customers.filter(c => c.plan && c.plan.status === 'Processing').length;
+
+                const searchTerm = searchInput.value.toLowerCase();
+                const filteredCustomers = customers.filter(c =>
+                    c.name.toLowerCase().includes(searchTerm) || c.email.toLowerCase().includes(searchTerm)
+                ).reverse();
+
+                const customersList = document.getElementById('customersList');
+                customersList.innerHTML = '';
+                if (filteredCustomers.length === 0) {
+                    customersList.innerHTML = `<tr><td colspan="9" style="text-align:center;">কোনো গ্রাহক পাওয়া যায়নি।</td></tr>`;
+                    return;
+                }
+
+                filteredCustomers.forEach(customer => {
+                    const plan = customer.plan || {};
+                    const row = document.createElement('tr');
+                    row.className = plan.status === 'Processing' ? 'table-warning' : '';
+                    
+                    const statusBadge = plan.status === 'Paid' ? '<span class="badge badge-success">সক্রিয়</span>' : (plan.status === 'Processing' ? '<span class="badge badge-warning">পেন্ডিং</span>' : '<span>-</span>');
+                    let actionButton = '-';
+                    if(plan.status === 'Processing') actionButton = `<button class="btn btn-success btn-sm" onclick="approvePayment(${customer.id})">Approve</button>`;
+                    else if (plan.status === 'Paid') actionButton = `<button class="btn btn-secondary btn-sm" disabled>অনুমোদিত</button>`;
+                    
+                    row.innerHTML = `
+                        <td>${customer.id}</td>
+                        <td>${customer.name || '-'}</td>
+                        <td>${customer.email || '-'}</td>
+                        <td>${plan.name || '-'}</td>
+                        <td>৳ ${plan.price ? parseFloat(plan.price).toLocaleString('bn-BD') : '0'}</td>
+                        <td>${plan.accountNumber || '-'}</td>
+                        <td>${plan.purchaseDate ? new Date(plan.purchaseDate).toLocaleDateString('bn-BD') : '-'}</td>
+                        <td>${statusBadge}</td>
+                        <td>${actionButton}</td>
+                    `;
+                    customersList.appendChild(row);
+                });
+            }
+
+            window.approvePayment = function(customerId) {
+                let customers = getCustomers();
+                const customerIndex = customers.findIndex(c => c.id === customerId);
+                if (customerIndex !== -1) {
+                    customers[customerIndex].plan.status = 'Paid';
+                    saveCustomers(customers);
+                    loadDashboardData();
+                    alert('পেমেন্ট সফলভাবে অনুমোদন করা হয়েছে।');
+                }
+            };
+        });
+    </script>
+</body>
+</html>
